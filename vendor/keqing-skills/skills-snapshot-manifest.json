@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "generatedAt": "2026-11-29T09:48:23.789Z",
+  "skills": [
+    "cyrene-browser-control",
+    "cyrene-diagram",
+    "cyrene-exam-paper",
+    "cyrene-learn-tutor",
+    "cyrene-obsidian-workspace",
+    "cyrene-original-voice",
+    "cyrene-plan-mode",
+    "cyrene-plugin-dev",
+    "cyrene-work-hygiene"
+  ],
+  "sha256": "568bbbf8569e1fbe344b56b6c520d1a6e127975720b019111408c6301ffffd2c",
+  "byteSize": 63640,
+  "selfSkills": [
+    "keqing-diagram",
+    "keqing-exam-paper",
+    "keqing-learn-tutor",
+    "keqing-obsidian-workspace",
+    "keqing-original-voice",
+    "keqing-plan-mode",
+    "keqing-plugin-dev",
+    "keqing-work-hygiene"
+  ]
+}

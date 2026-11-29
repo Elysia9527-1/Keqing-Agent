@@ -1,0 +1,832 @@
+/* QQ 音乐迷你播放器 —— 刻晴的粉白小房间，跟随 Keqing 主题 tokens。 */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: var(--font-sans, "MiSans", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif);
+}
+
+#keqing-qq-player-root {
+  width: 100%;
+  height: 100%;
+}
+
+.qqp-shell {
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+}
+
+.qqp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 14px 20px 18px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background:
+    radial-gradient(120% 80% at 12% 0%, rgba(255, 214, 232, 0.92) 0%, rgba(255, 246, 250, 0.96) 46%),
+    linear-gradient(180deg, #fffafc 0%, #ffeaf3 100%);
+  box-shadow:
+    0 24px 64px rgba(206, 118, 156, 0.3),
+    0 2px 10px rgba(206, 118, 156, 0.12);
+  overflow: hidden;
+}
+
+/* 右上角的粉色柔光，像呼吸一样起伏 */
+.qqp-aura {
+  position: absolute;
+  top: -32%;
+  right: -24%;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 168, 205, 0.55) 0%, rgba(255, 214, 232, 0.24) 44%, transparent 70%);
+  pointer-events: none;
+  animation: qqp-breathe 9s ease-in-out infinite;
+}
+
+/* 星星点点 */
+.qqp-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.qqp-sparkles span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 6px 1px rgba(255, 158, 200, 0.85);
+  opacity: 0.75;
+  animation: qqp-twinkle 5.5s ease-in-out infinite;
+}
+
+.qqp-sparkles span:nth-child(1) {
+  top: 17%;
+  left: 9%;
+  animation-delay: 0.2s;
+}
+
+.qqp-sparkles span:nth-child(2) {
+  top: 12%;
+  right: 21%;
+  width: 2px;
+  height: 2px;
+  animation-delay: 1.1s;
+}
+
+.qqp-sparkles span:nth-child(3) {
+  top: 43%;
+  left: 5%;
+  width: 2px;
+  height: 2px;
+  animation-delay: 2.3s;
+}
+
+.qqp-sparkles span:nth-child(4) {
+  bottom: 27%;
+  right: 7%;
+  animation-delay: 3.1s;
+}
+
+.qqp-sparkles span:nth-child(5) {
+  bottom: 13%;
+  left: 33%;
+  width: 2px;
+  height: 2px;
+  animation-delay: 1.7s;
+}
+
+.qqp-sparkles span:nth-child(6) {
+  top: 60%;
+  right: 12%;
+  width: 2px;
+  height: 2px;
+  animation-delay: 4.2s;
+}
+
+.qqp-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 26px;
+  -webkit-app-region: drag;
+}
+
+.qqp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #c2698f;
+  font-weight: 600;
+}
+
+.qqp-badge__avatar {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 8px rgba(198, 110, 152, 0.28);
+}
+
+.qqp-badge__text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qqp-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff86b3;
+  box-shadow: 0 0 0 3px rgba(255, 134, 179, 0.18);
+}
+
+.qqp-dot--paused {
+  background: #d8b3c4;
+  box-shadow: 0 0 0 3px rgba(216, 179, 196, 0.2);
+}
+
+.qqp-window-actions {
+  display: flex;
+  gap: 4px;
+  flex: none;
+  -webkit-app-region: no-drag;
+}
+
+.qqp-window-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #b57b94;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.qqp-window-btn:hover {
+  background: rgba(255, 143, 183, 0.18);
+  color: #a34e73;
+}
+
+/* 唱片舞台：刻晴坐在唱片中央 */
+.qqp-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 128px;
+  max-height: 168px;
+  margin-top: 4px;
+}
+
+.qqp-vinyl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 138px;
+  height: 138px;
+  border-radius: 50%;
+  background-color: #ffd3e4;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92) 0 38%, rgba(255, 255, 255, 0) 40%),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.5) 0 1.5px,
+      rgba(255, 178, 208, 0.34) 1.5px 5px,
+      rgba(255, 255, 255, 0.22) 5px 6px
+    );
+  box-shadow:
+    0 18px 36px rgba(206, 112, 152, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    inset 0 0 22px rgba(255, 255, 255, 0.45);
+}
+
+/* 唱片旋转时扫过的光 */
+.qqp-vinyl::after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.6) 40deg,
+    rgba(255, 255, 255, 0) 110deg,
+    rgba(255, 255, 255, 0.34) 200deg,
+    rgba(255, 255, 255, 0) 280deg
+  );
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.qqp-vinyl.is-spinning::after {
+  animation: qqp-spin 16s linear infinite;
+}
+
+.qqp-vinyl__avatar {
+  position: relative;
+  z-index: 1;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 8px 20px rgba(188, 92, 134, 0.28),
+    0 0 0 6px rgba(255, 255, 255, 0.24);
+}
+
+.qqp-note {
+  position: absolute;
+  color: rgba(206, 96, 142, 0.55);
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+  animation: qqp-float 5.5s ease-in-out infinite;
+}
+
+.qqp-note--1 {
+  left: 22px;
+  top: 42px;
+  animation-delay: 0.2s;
+}
+
+.qqp-note--2 {
+  right: 24px;
+  top: 26px;
+  font-size: 22px;
+  animation-delay: 1.4s;
+}
+
+.qqp-note--3 {
+  right: 46px;
+  bottom: 26px;
+  font-size: 15px;
+  animation-delay: 2.6s;
+}
+
+@keyframes qqp-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes qqp-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-10px) rotate(6deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes qqp-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes qqp-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.qqp-meta {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  min-height: 48px;
+  text-align: center;
+}
+
+.qqp-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #4a2b39;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qqp-singer {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #a8798d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 歌词：三行小窗，当前行停在中间高亮 */
+.qqp-lyric {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 66px;
+  margin-top: 8px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+}
+
+.qqp-lyric__inner {
+  padding-top: 22px;
+  transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.qqp-lyric__line {
+  height: 22px;
+  margin: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+  color: rgba(150, 96, 120, 0.52);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.28s ease, font-size 0.28s ease;
+}
+
+.qqp-lyric__line.is-active {
+  font-size: 13px;
+  font-weight: 700;
+  color: #b13f6e;
+  text-shadow: 0 0 12px rgba(255, 130, 175, 0.3);
+}
+
+.qqp-lyric__hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 11px;
+  color: #c6a0b1;
+}
+
+.qqp-progress {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+}
+
+.qqp-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(214, 148, 176, 0.24);
+  overflow: hidden;
+}
+
+.qqp-track__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffa7c7 0%, #ff7fb1 100%);
+  box-shadow: 0 0 8px rgba(255, 127, 177, 0.5);
+  transition: width 0.35s linear;
+}
+
+.qqp-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 10px;
+  color: #b6889c;
+  font-variant-numeric: tabular-nums;
+}
+
+.qqp-controls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.qqp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  color: #b2567c;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(198, 120, 154, 0.16);
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.qqp-btn:hover:not(:disabled) {
+  background: #ffffff;
+  color: #a03f68;
+  transform: translateY(-1px);
+}
+
+.qqp-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.qqp-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.qqp-btn--primary {
+  width: 58px;
+  height: 58px;
+  background: linear-gradient(160deg, #ff9dc3 0%, #ff6ea8 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgba(255, 110, 168, 0.38);
+}
+
+.qqp-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(160deg, #ffabd0 0%, #ff7fb1 100%);
+  color: #ffffff;
+}
+
+.qqp-queue {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #ad7a90;
+  min-height: 16px;
+}
+
+.qqp-queue__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 210px;
+  padding: 4px 9px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #ad7a90;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.qqp-queue__toggle:hover,
+.qqp-queue__toggle.is-open {
+  background: rgba(255, 255, 255, 0.92);
+  color: #a34e73;
+}
+
+.qqp-queue__caret {
+  font-size: 9px;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.qqp-queue__toggle.is-open .qqp-queue__caret {
+  transform: rotate(180deg);
+}
+
+.qqp-queue__name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qqp-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #b2567c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 循环模式按钮：顺序 / 列表循环 / 单曲循环 */
+.qqp-loop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  color: #b2567c;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.14s ease;
+}
+
+.qqp-loop:hover:not(:disabled) {
+  background: #ffffff;
+  color: #a03f68;
+  transform: translateY(-1px);
+}
+
+.qqp-loop.is-off {
+  color: #cba9b8;
+}
+
+.qqp-loop.is-one {
+  color: #ff6ea8;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 3px 10px rgba(255, 110, 168, 0.22);
+}
+
+.qqp-loop:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* 空态：人家坐在那儿等歌 */
+.qqp-empty {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #b98ba0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.qqp-empty__avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 12px 28px rgba(200, 110, 150, 0.26),
+    0 0 0 8px rgba(255, 255, 255, 0.3);
+  animation: qqp-breathe 6s ease-in-out infinite;
+}
+
+.qqp-empty__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b3b4f;
+}
+
+.qqp-hint {
+  max-width: 240px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #c6a0b1;
+}
+
+/* 播放列表浮层：从卡片底部升起来 */
+.qqp-list {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  max-height: 336px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, rgba(255, 251, 253, 0.985), rgba(255, 233, 243, 0.985));
+  box-shadow: 0 20px 44px rgba(186, 92, 136, 0.3);
+  overflow: hidden;
+  animation: qqp-rise 0.2s ease-out;
+}
+
+@keyframes qqp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qqp-list__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid rgba(214, 148, 176, 0.18);
+}
+
+.qqp-list__title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b3b4f;
+}
+
+.qqp-list__count {
+  flex: none;
+  font-size: 10px;
+  color: #b6889c;
+  font-variant-numeric: tabular-nums;
+}
+
+.qqp-list__close {
+  flex: none;
+  margin-left: auto;
+  padding: 3px 10px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #b2567c;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.qqp-list__close:hover {
+  background: #ffffff;
+}
+
+.qqp-list__body {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.qqp-list__body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.qqp-list__body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(214, 148, 176, 0.38);
+}
+
+.qqp-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #5a3546;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.qqp-item:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.qqp-item.is-current {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 12px rgba(200, 120, 155, 0.18);
+}
+
+.qqp-item:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.qqp-item__index {
+  flex: none;
+  width: 18px;
+  font-size: 10px;
+  color: #c08aa1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.qqp-item.is-current .qqp-item__index {
+  font-size: 12px;
+  color: #ff6ea8;
+}
+
+.qqp-item__meta {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.qqp-item__name {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qqp-item.is-current .qqp-item__name {
+  color: #a03f68;
+}
+
+.qqp-item__sub {
+  font-size: 10px;
+  color: #a8798d;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qqp-item__time {
+  flex: none;
+  font-size: 10px;
+  color: #b6889c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 角落里的小签名 */
+.qqp-sign {
+  position: absolute;
+  right: 18px;
+  bottom: 7px;
+  font-size: 9px;
+  font-style: italic;
+  letter-spacing: 0.16em;
+  color: rgba(190, 120, 152, 0.5);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qqp-aura,
+  .qqp-sparkles span,
+  .qqp-note,
+  .qqp-empty__avatar,
+  .qqp-vinyl.is-spinning::after {
+    animation: none;
+  }
+}
