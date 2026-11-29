@@ -55,7 +55,7 @@
 ### 1. 克隆并安装依赖
 
 ```bash
-git clone https://github.com/Playa-Keqing/Keqing-Agent.git
+git clone https://github.com/Elysia9527-1/Keqing-Agent.git
 # 或 Gitee（国内镜像）：git clone https://gitee.com/playa0/keqing-agent.git
 cd Keqing-Agent
 pnpm install --frozen-lockfile
@@ -508,11 +508,11 @@ MIT 仅约束本仓库的源代码，不适用于角色、Live2D 模型与美术
 
 ## <img src="./docs/image/icons/star.svg" width="20" height="20" alt=""> Star History
 
-<a href="https://www.star-history.com/?repos=playa-keqing%2Fkeqing-agent&type=date&legend=bottom-right">
+<a href="https://www.star-history.com/?repos=elysia9527-1%2Fkeqing-agent&type=date&legend=bottom-right">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=playa-keqing/keqing-agent&type=date&theme=dark&legend=bottom-right" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=playa-keqing/keqing-agent&type=date&legend=bottom-right" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=playa-keqing/keqing-agent&type=date&legend=bottom-right" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=elysia9527-1/keqing-agent&type=date&theme=dark&legend=bottom-right" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=elysia9527-1/keqing-agent&type=date&legend=bottom-right" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=elysia9527-1/keqing-agent&type=date&legend=bottom-right" />
   </picture>
 </a>
 
